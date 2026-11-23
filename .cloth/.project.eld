@@ -4,6 +4,7 @@
             "./.cloth/var/"
             "./server/"
             "./transient/"
+            "./org-persist/"
             "./projects"
             "./bookmarks"
             "./history"

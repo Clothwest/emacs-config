@@ -1,6 +1,6 @@
 # Downloaded packages and compiled cache
-/elpa
-/eln-cache
+/elpa/
+/eln-cache/
 
 # Local state
 
@@ -9,6 +9,7 @@
 
 /server/
 /transient/
+/org-persist/
 
 /.cloth/custom-file.el
 /projects

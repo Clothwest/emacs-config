@@ -1,16 +1,17 @@
 ;;; package management
 
+(require 'use-package)
+
 (setq package-archives '(("gnu" . "https://elpa.gnu.org/packages/")
                          ("melpa" . "https://melpa.org/packages/")))
-
-(require 'use-package)
 
 (setq custom-file (locate-user-emacs-file ".cloth/custom-file.el"))
 (load custom-file 'noerror 'nomessage)
 
 (add-to-list 'load-path (locate-user-emacs-file ".cloth/lisp/"))
 (require 'cloth-system)
-(require 'cloth-project)
+(use-package cloth-project
+  :after project)
 
 ;;; package security
 (setq package-check-signature nil)
@@ -61,7 +62,6 @@
 (global-set-key (kbd "C-?") #'undo-redo)
 (global-set-key (kbd "C-c m") #'set-mark-command)
 (global-set-key (kbd "C-c i") #'overwrite-mode)
-(global-set-key (kbd "C-c x") #'make-directory)
 (global-set-key (kbd "C-x C-'") #'uncomment-region)
 (global-set-key (kbd "C-c c") #'compile)
 (global-set-key (kbd "C-c g") #'recompile)
@@ -81,6 +81,8 @@
 (dolist (mode-hook '(c-mode-hook
                      c++-mode-hook
                      emacs-lisp-mode-hook
+                     org-mode-hook
+                     cmake-mode-hook
                      meson-mode-hook))
   (add-hook mode-hook
             (lambda ()
@@ -115,6 +117,7 @@
 ;;; dired
 
 (use-package dired
+  :defer t
   :custom
   (dired-dwim-target t)
   (dired-listing-switches "-alh"))
@@ -139,6 +142,7 @@
 
 (use-package orderless
   :ensure t
+  :defer t
   :custom
   (completion-styles '(orderless basic))
   (completion-category-defaults nil))
@@ -199,6 +203,7 @@
 ;;; compilation
 
 (use-package compile
+  :defer t
   :custom
   (compilation-scroll-output t))
 
@@ -223,7 +228,8 @@
   (eglot-ignored-server-capabilities '(:inlayHintProvider
                                        :documentOnTypeFormattingProvider))
   :hook
-  (c-mode . eglot-ensure))
+  (c-mode . eglot-ensure)
+  (c++-mode . eglot-ensure))
 
 ;;; clock
 (use-package time
@@ -243,7 +249,8 @@
   :ensure t
   :no-require t
   :config
-  (load-theme 'gruber-darker t)
+  (unless (custom-theme-enabled-p 'gruber-darker)
+   (load-theme 'gruber-darker t))
   (set-face-attribute 'default nil
                       :family cloth/font-family
                       :height cloth/font-height
@@ -266,17 +273,32 @@
           (lambda ()
             (c-toggle-comment-style -1)))
 
+;;; lua
+(use-package lua-mode
+  :ensure t
+  :defer t)
+
+;;; cmake
+
+(use-package cmake-mode
+  :ensure t
+  :defer t)
+
+(use-package cmake-font-lock
+  :ensure t
+  :hook (cmake-mode . cmake-font-lock-activate))
+
 ;;; meson
 (use-package meson-mode
   :ensure t
-  :mode (("meson\\.build\\'" . meson-mode)
-         ("meson\\.options\\'" . meson-mode)
-         ("meson_options\\.txt\\'" . meson-mode)))
+  :defer t)
 
 ;;; rainbow mode
 (use-package rainbow-mode
-  :ensure t)
+  :ensure t
+  :defer t)
 
 ;;; git modes
 (use-package git-modes
-  :ensure t)
+  :ensure t
+  :defer t)

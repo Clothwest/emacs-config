@@ -3,16 +3,26 @@
 
 (setq mc/cmds-to-run-for-all
       '(
+        c-electric-delete-forward
+        c-electric-paren
+        c-electric-semi&comma
+        c-electric-star
+        c-indent-line-or-region
         comment-line
+        delete-horizontal-space
         dired-next-line
         dired-previous-line
         duplicate-line
+        electric-pair-delete-pair
         wdired--self-insert
         ))
 
 (setq mc/cmds-to-run-once
       '(
+        complete-symbol
         dired-toggle-read-only
+        recompile
         undo-only
         wdired-abort-changes
+        wdired-finish-edit
         ))

@@ -14,11 +14,14 @@
         dired-previous-line
         duplicate-line
         electric-pair-delete-pair
+        hexl-backward-char
+        hexl-forward-char
         wdired--self-insert
         ))
 
 (setq mc/cmds-to-run-once
       '(
+        c-set-style
         complete-symbol
         dired-toggle-read-only
         recompile

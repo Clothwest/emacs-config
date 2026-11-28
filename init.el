@@ -58,14 +58,16 @@
         auto-save-file-name-transforms `((".*" ,auto-save-dir sha256))))
 
 ;;; custom keybind
-(global-set-key (kbd "C-/") #'undo-only)
-(global-set-key (kbd "C-?") #'undo-redo)
-(global-set-key (kbd "C-c m") #'set-mark-command)
-(global-set-key (kbd "C-c i") #'overwrite-mode)
+(global-set-key (kbd "C-/")     #'undo-only)
+(global-set-key (kbd "C-?")     #'undo-redo)
 (global-set-key (kbd "C-x C-'") #'uncomment-region)
-(global-set-key (kbd "C-c c") #'compile)
-(global-set-key (kbd "C-c g") #'recompile)
-(global-set-key (kbd "M-o") #'other-window)
+(global-set-key (kbd "M-o")     #'other-window)
+(global-set-key (kbd "C-x C-h") #'hexl-find-file)
+(global-set-key (kbd "C-c m")   #'set-mark-command)
+(global-set-key (kbd "C-c i")   #'overwrite-mode)
+(global-set-key (kbd "C-c c")   #'compile)
+(global-set-key (kbd "C-c g")   #'recompile)
+(global-set-key (kbd "C-c a")   #'align-regexp)
 
 ;;; indentation
 (setq-default indent-tabs-mode nil)
@@ -82,6 +84,7 @@
                      c++-mode-hook
                      emacs-lisp-mode-hook
                      org-mode-hook
+                     lua-mode-hook
                      cmake-mode-hook
                      meson-mode-hook))
   (add-hook mode-hook
@@ -276,7 +279,9 @@
 ;;; lua
 (use-package lua-mode
   :ensure t
-  :defer t)
+  :defer t
+  :custom
+  (lua-indent-level 4))
 
 ;;; cmake
 

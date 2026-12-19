@@ -24,6 +24,9 @@
 ;;; coding system
 (prefer-coding-system 'utf-8)
 
+;;; bookmark
+(setq bookmark-save-flag 1)
+
 ;;; interface and feedback
 (setq inhibit-startup-message t)
 (setq ring-bell-function #'ignore)
@@ -44,30 +47,6 @@
 ;;; parentheses
 (electric-pair-mode 1)
 (show-paren-mode 1)
-
-;;; file handling
-
-(setq create-lockfiles nil)
-(setq make-backup-files nil)
-(setq delete-by-moving-to-trash t)
-
-(setq auto-save-default t)
-(let ((auto-save-dir (locate-user-emacs-file ".cloth/var/autosaves/")))
-  (make-directory auto-save-dir t)
-  (setq auto-save-list-file-prefix (expand-file-name ".saves-" auto-save-dir)
-        auto-save-file-name-transforms `((".*" ,auto-save-dir sha256))))
-
-;;; custom keybind
-(global-set-key (kbd "C-/")     #'undo-only)
-(global-set-key (kbd "C-?")     #'undo-redo)
-(global-set-key (kbd "C-x C-'") #'uncomment-region)
-(global-set-key (kbd "M-o")     #'other-window)
-(global-set-key (kbd "C-x C-h") #'hexl-find-file)
-(global-set-key (kbd "C-c m")   #'set-mark-command)
-(global-set-key (kbd "C-c i")   #'overwrite-mode)
-(global-set-key (kbd "C-c c")   #'compile)
-(global-set-key (kbd "C-c g")   #'recompile)
-(global-set-key (kbd "C-c a")   #'align-regexp)
 
 ;;; indentation
 (setq-default indent-tabs-mode nil)
@@ -94,6 +73,32 @@
                         nil
                         t))))
 
+;;; file handling
+
+(setq create-lockfiles nil)
+(setq make-backup-files nil)
+(setq delete-by-moving-to-trash t)
+
+(setq auto-save-default t)
+(let ((auto-save-dir (locate-user-emacs-file ".cloth/var/autosaves/")))
+  (make-directory auto-save-dir t)
+  (setq auto-save-list-file-prefix (expand-file-name ".saves-" auto-save-dir)
+        auto-save-file-name-transforms `((".*" ,auto-save-dir sha256))))
+
+;;; custom keybind
+(global-set-key (kbd "C-/")     #'undo-only)
+(global-set-key (kbd "C-?")     #'undo-redo)
+(global-set-key (kbd "C-x C-'") #'uncomment-region)
+(global-set-key (kbd "M-o")     #'other-window)
+(global-set-key (kbd "C-x C-h") #'hexl-find-file)
+(global-set-key (kbd "C-c m")   #'set-mark-command)
+(global-set-key (kbd "C-c i")   #'overwrite-mode)
+(global-set-key (kbd "C-c c")   #'compile)
+(global-set-key (kbd "C-c g")   #'recompile)
+(global-set-key (kbd "C-c a")   #'align-regexp)
+(global-set-key (kbd "C-c u a") #'browse-url-at-point)
+(global-set-key (kbd "C-c u f") #'browse-url-of-file)
+
 ;;; window split
 
 (defun cloth/split-window (window)
@@ -116,6 +121,13 @@
                 (split-window-below)))))))))
 
 (setq split-window-preferred-function #'cloth/split-window)
+
+;;; browse url
+(use-package browse-url
+  :defer t
+  :config
+  (add-to-list 'browse-url-handlers
+               '("\\`file://" . browse-url-default-browser)))
 
 ;;; dired
 
@@ -178,6 +190,8 @@
   (("M-p" . move-text-up)
    ("M-n" . move-text-down)))
 
+;; multiple cursors
+
 (use-package multiple-cursors
   :ensure t
   :bind
@@ -189,19 +203,17 @@
    ("C-c <" . mc/unmark-next-like-this)
    ("C-c >" . mc/unmark-previous-like-this)))
 
+(setq-default hl-line-range-function
+              (lambda ()
+                (unless (bound-and-true-p multiple-cursors-mode)
+                  (cons (line-beginning-position 1)
+                        (line-beginning-position 2)))))
+
 (use-package misc
   :custom
   (duplicate-line-final-position 1)
   :bind
   (("C-c d" . duplicate-dwim)))
-
-;;; selection highlighting
-(use-package region-occurrences-highlighter
-  :ensure t
-  :custom-face
-  (region-occurrences-highlighter-face ((t (:inherit highlight))))
-  :config
-  (global-region-occurrences-highlighter-mode 1))
 
 ;;; compilation
 
@@ -276,14 +288,18 @@
           (lambda ()
             (c-toggle-comment-style -1)))
 
-;;; lua
+(add-hook 'c++-mode-hook
+          (lambda ()
+            (c-set-offset 'innamespace 0)))
+
+;;; lua mode
 (use-package lua-mode
   :ensure t
   :defer t
   :custom
   (lua-indent-level 4))
 
-;;; cmake
+;;; cmake mode
 
 (use-package cmake-mode
   :ensure t
@@ -293,7 +309,7 @@
   :ensure t
   :hook (cmake-mode . cmake-font-lock-activate))
 
-;;; meson
+;;; meson mode
 (use-package meson-mode
   :ensure t
   :defer t)

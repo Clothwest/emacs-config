@@ -1,20 +1,18 @@
 (require 'project)
 (require 'cl-generic)
 (require 'seq)
+(require 'subr-x)
 
 ;;; .project.eld
-;; :ignroed -> glob
-;; :included
-;; :commands [TODO]
 
 ;;; project patterns
 (defconst cloth/project/metadata-file-patterns
-  (list "./.project.eld"
-        "./.cloth/.project.eld"))
+  (list "./.*cep"
+        "./.cloth/.*cep"))
 
 ;;; project disabled patterns
 (defconst cloth/project/not-project-file-patterns
-  (list "./.not-project.eld"))
+  (list "./.*cep-not"))
 
 ;;; helper functions
 
@@ -37,13 +35,23 @@
          dir))))
 
 (defun cloth/project/read-metadata (file)
+  "Read ignore patterns from FILE, one per line."
   (when (and file (file-regular-p file))
     (with-temp-buffer
       (insert-file-contents file)
       (goto-char (point-min))
-      (skip-chars-forward " \t\r\n")
-      (unless (eobp)
-        (read (current-buffer))))))
+      (let (patterns)
+        (while (not (eobp))
+          (let ((line
+                 (string-trim
+                  (buffer-substring-no-properties
+                   (line-beginning-position)
+                   (line-end-position)))))
+            (unless (or (string-empty-p line)
+                        (string-prefix-p "#" line))
+              (push line patterns)))
+          (forward-line 1))
+        (nreverse patterns)))))
 
 ;;; project functions
 
@@ -58,38 +66,17 @@
     (when (and root (cloth/project/is-root root))
       (list 'cloth-project
             :root
-            (expand-file-name root)
-            :metadata
-            (cloth/project/read-metadata
-             (cloth/project/find-file
-              cloth/project/metadata-file-patterns
-              (expand-file-name root)))))))
+            (expand-file-name root)))))
 
 (cl-defmethod project-root ((project (head cloth-project)))
   (plist-get (cdr project) :root))
 
 (cl-defmethod project-ignores ((project (head cloth-project)) _dir)
-  (append
-   (plist-get (plist-get (cdr project) :metadata) :ignored)
-   (cl-call-next-method)))
-
-(cl-defmethod project-files ((project (head cloth-project)) &optional dirs)
-  (let* ((project-files-relative-names nil)
-         (files (cl-call-next-method))
-         (root (project-root project))
-         (included (plist-get (plist-get (cdr project) :metadata) :included)))
-    (dolist (included-path included)
-      (let* ((path (expand-file-name included-path root))
-             (included-files (cond ((file-regular-p path) (list path))
-                                   ((file-directory-p path) (directory-files-recursively path "")))))
-        (dolist (included-file included-files)
-          (when (and (file-regular-p included-file)
-                     (seq-some
-                      (lambda (dir)
-                        (file-in-directory-p included-file dir))
-                      (or dirs (list root))))
-            (push included-file files)))))
-    (delete-dups files)))
+  (append (cloth/project/read-metadata
+           (cloth/project/find-file
+            cloth/project/metadata-file-patterns
+            (project-root project)))
+          (cl-call-next-method)))
 
 (add-hook 'project-find-functions #'cloth/project/find-project)
 

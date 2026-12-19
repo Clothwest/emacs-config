@@ -3,19 +3,27 @@
 
 (setq mc/cmds-to-run-for-all
       '(
+        c-electric-colon
         c-electric-delete-forward
+        c-electric-lt-gt
         c-electric-paren
         c-electric-semi&comma
         c-electric-star
         c-indent-line-or-region
         comment-line
+        cycle-spacing
         delete-horizontal-space
         dired-next-line
         dired-previous-line
         duplicate-line
+        electric-newline-and-maybe-indent
         electric-pair-delete-pair
         hexl-backward-char
         hexl-forward-char
+        indent-for-tab-command
+        kill-region
+        move-text-down
+        move-text-up
         wdired--self-insert
         ))
 
@@ -24,8 +32,10 @@
         c-set-style
         complete-symbol
         dired-toggle-read-only
+        hl-line-mode
         recompile
         undo-only
+        undo-redo
         wdired-abort-changes
         wdired-finish-edit
         ))

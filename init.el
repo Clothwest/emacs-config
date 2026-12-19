@@ -5,6 +5,9 @@
 (setq package-archives '(("gnu" . "https://elpa.gnu.org/packages/")
                          ("melpa" . "https://melpa.org/packages/")))
 
+;; package security
+(setq package-check-signature nil)
+
 (setq custom-file (locate-user-emacs-file ".cloth/custom-file.el"))
 (load custom-file 'noerror 'nomessage)
 
@@ -12,9 +15,7 @@
 (require 'cloth-system)
 (use-package cloth-project
   :after project)
-
-;;; package security
-(setq package-check-signature nil)
+(require 'cloth-misc)
 
 ;;; local config
 (dolist (file (file-expand-wildcards
